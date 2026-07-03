@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-store">
+    <meta http-equiv="Pragma" content="no-cache">
+    <title>夹爪无线串口控制台</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar card">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <h1>夹爪无线串口控制台</h1>
+            <div class="device-state">
+              <span id="deviceDot" class="state-dot"></span>
+              <span id="deviceStateText">设备未连接</span>
+            </div>
+          </div>
+        </div>
+        <div class="connection-panel">
+          <label class="select-field">
+            <span>波特率</span>
+            <select id="baudRate">
+              <option value="115200" selected>115200</option>
+              <option value="57600">57600</option>
+              <option value="38400">38400</option>
+              <option value="9600">9600</option>
+            </select>
+          </label>
+          <button id="connectBtn" class="primary-btn" type="button">连接串口</button>
+          <button id="disconnectBtn" class="ghost-btn" type="button" disabled>断开</button>
+          <span id="statusPill" class="status-pill">未连接</span>
+        </div>
+      </header>
+
+      <section class="top-status card">
+        <div><span>丢包率</span><strong id="lossRateText">N/A</strong></div>
+        <div><span>运行时长</span><strong id="uptimeText">00:00:00</strong></div>
+        <div><span>固件版本</span><strong>2026.7.3</strong></div>
+        <div><span>设备 ID</span><strong>GRIP-GEN4 V2.0</strong></div>
+      </section>
+
+      <section class="control-grid">
+        <section class="card joint-panel">
+          <div class="panel-header">
+            <div class="section-title">
+              <span class="section-icon">J</span>
+              <div>
+                <h2>关节组</h2>
+                <p>J1: S0-S3 · J2: S4-S7</p>
+              </div>
+            </div>
+          </div>
+          <div class="quick-pose-actions">
+            <button id="releaseBtn" class="primary-btn pose-btn" type="button">快速释放</button>
+            <button id="gripBtn" class="primary-btn pose-btn" type="button">快速夹取</button>
+          </div>
+          <div class="pose-settings">
+            <div class="pose-setting-card">
+              <strong>释放角度</strong>
+              <label><span>J1</span><input id="releaseJ1Input" type="number" min="0" max="270" step="1" value="90"></label>
+              <label><span>J2</span><input id="releaseJ2Input" type="number" min="0" max="270" step="1" value="90"></label>
+            </div>
+            <div class="pose-setting-card">
+              <strong>夹取角度</strong>
+              <label><span>J1</span><input id="gripJ1Input" type="number" min="0" max="270" step="1" value="180"></label>
+              <label><span>J2</span><input id="gripJ2Input" type="number" min="0" max="270" step="1" value="180"></label>
+            </div>
+          </div>
+          <div id="jointList" class="joint-list"></div>
+        </section>
+
+        <section class="card servo-panel">
+          <div class="panel-header">
+            <div class="section-title">
+              <span class="section-icon">S</span>
+              <div>
+                <h2>舵机</h2>
+                <p>S0-S7 · 0-270 度</p>
+              </div>
+            </div>
+            <div class="servo-action-row">
+              <label class="number-field">
+                <span>全部角度</span>
+                <input id="allAngleInput" type="number" min="0" max="270" step="1" value="90">
+              </label>
+              <button id="allBtn" class="primary-btn" type="button">全部发送</button>
+              <button id="zeroBtn" class="warning-btn" type="button">安装复位</button>
+            </div>
+          </div>
+          <div id="servoList" class="servo-list"></div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="card strain-panel">
+            <div class="panel-header compact">
+              <div class="section-title">
+                <span class="section-icon">A</span>
+                <div>
+                  <h2>应变片</h2>
+                  <p>CH1-CH4 · 原始 ADC</p>
+                </div>
+              </div>
+              <div class="telemetry-actions">
+                <label class="refresh-field">
+                  <span>刷新(ms)</span>
+                  <input id="refreshIntervalInput" type="number" min="100" max="10000" step="100" value="500">
+                </label>
+                <button id="autoRefreshBtn" class="toggle-btn" type="button">自动刷新关</button>
+                <button id="getBtn" class="primary-btn hidden-control" type="button">读取</button>
+                <button id="telemetryBtn" class="toggle-btn active hidden-control" type="button">回传开</button>
+              </div>
+            </div>
+            <div id="strainCards" class="strain-cards"></div>
+            <div class="chart-head">
+              <span>实时曲线</span>
+              <div class="chart-tools">
+                <div class="chart-legend">
+                  <span style="--ch-color:#0f8b8d">CH1</span>
+                  <span style="--ch-color:#d95d39">CH2</span>
+                  <span style="--ch-color:#3366cc">CH3</span>
+                  <span style="--ch-color:#c98b17">CH4</span>
+                </div>
+                <select id="chartChannelSelect" aria-label="曲线类型">
+                  <option value="all">全部通道</option>
+                  <option value="0">CH1</option>
+                  <option value="1">CH2</option>
+                  <option value="2">CH3</option>
+                  <option value="3">CH4</option>
+                </select>
+              </div>
+            </div>
+            <canvas id="strainChart" width="680" height="260"></canvas>
+          </section>
+
+          <section class="card command-panel">
+            <div class="panel-header compact">
+              <div class="section-title">
+                <span class="section-icon">T</span>
+                <div>
+                  <h2>命令</h2>
+                  <p>文本指令</p>
+                </div>
+              </div>
+              <div class="command-tools">
+                <button id="rawAdcLogBtn" class="secondary-btn" type="button">显示原始 ADC</button>
+                <button id="pingBtn" class="secondary-btn" type="button">PING</button>
+              </div>
+            </div>
+            <form id="commandForm" class="command-form">
+              <input id="commandInput" type="text" autocomplete="off" spellcheck="false" placeholder="输入指令，按回车发送">
+              <button class="primary-btn" type="submit">发送</button>
+            </form>
+            <pre id="logView" class="log-view"></pre>
+          </section>
+        </aside>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
